@@ -573,7 +573,7 @@
     var d = document.createElement('div'); d.className = 'msg ' + role;
     if (role === 'sys' && /…$/.test(text || '')) d.className += ' thinking';
     var b = document.createElement('div'); b.className = 'bubble';
-    if (html) b.innerHTML = html; else b.textContent = text;
+    if (html) b.innerHTML = html; else if (role === 'bot') b.innerHTML = esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); else b.textContent = text;
     if (role === 'bot') { var a = document.createElement('span'); a.className = 'avatar'; a.innerHTML = '<img src="assets/img/logo.webp" alt="">'; d.appendChild(a); }
     d.appendChild(b);
     $('chat-log').appendChild(d); scrollChatToEnd(); return d;

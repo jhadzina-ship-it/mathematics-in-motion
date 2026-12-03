@@ -20,7 +20,12 @@
 
   var log = panel.querySelector('.help-log'), input = panel.querySelector('input'), send = panel.querySelector('.help-row button');
   var history = [];
-  function add(cls, text) { var d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = 1e9; return d; }
+  // Replies may carry light markdown: **bold** and line breaks. Everything else is shown as plain text.
+  function fmt(text) {
+    var s = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  }
+  function add(cls, text) { var d = document.createElement('div'); d.className = 'msg ' + cls; if (cls === 'bot') d.innerHTML = fmt(text); else d.textContent = text; log.appendChild(d); log.scrollTop = 1e9; return d; }
   var greeted = false;
   function open() {
     panel.classList.add('open');
