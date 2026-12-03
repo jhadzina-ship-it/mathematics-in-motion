@@ -41,11 +41,17 @@ Both need the `ANTHROPIC_API_KEY` secret set in Supabase. The key never reaches 
 python -I tools/build.py .
 ```
 
-## Publish on GitHub Pages
+## Publish
 
-1. Push this folder to a public repository.
-2. **Settings → Pages → Build and deployment**: Source "Deploy from a branch", branch `main`, folder `/ (root)`.
-3. The site is live at `https://<username>.github.io/<repo>/` within a minute. Every later push updates it.
+The site is hosted on **Cloudflare Pages** (free) at https://mathematics-in-motion.pages.dev/. Lessons live in Supabase, so posting a lesson needs no redeploy; only changes to these files do.
+
+```powershell
+python -I tools/deploy.py
+```
+
+That builds a public copy (pages, `assets/`, `content/`; nothing from `supabase/` or `tools/`) in the temp folder and uploads it. It needs a one-time `npx wrangler login` on the machine, and the Cloudflare account id is set at the top of `tools/deploy.py`. Cloudflare serves clean URLs: a link to `lessons.html` is redirected to `/lessons` with any query string kept.
+
+GitHub Pages also works as a fallback: **Settings → Pages**, deploy from branch `main`, folder `/ (root)`.
 
 ## Before the first public share
 
