@@ -154,7 +154,26 @@ section { padding: 28px 0; }
 .outline-head .eyebrow { margin-bottom: 2px; }
 .outline-head h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .progress { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
-.progress > span { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+.progress > span { display: block; height: 100%; background: var(--blue); border-radius: 3px; transition: width .4s ease; }
+/* per-topic progress */
+.topic-progress { margin: 2px 0 0; }
+.topic-progress .progress { height: 8px; margin: 0 0 6px; background: var(--chip); }
+.topic-progress.complete .progress > span { background: var(--ok); }
+.topic-progress .tp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.topic-progress .tp-pct { font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.topic-progress.complete .tp-pct, .topic-progress .tp-tick { color: var(--ok); }
+.topic-progress .tp-next { font-weight: 600; margin-left: 8px; white-space: nowrap; }
+.topic-progress.empty .progress { display: none; }
+.topic-head { margin-bottom: 18px; }
+.topic-head .section-title { margin-bottom: 6px; }
+.topic-head .topic-progress { max-width: 520px; }
+.topic-card { display: flex; flex-direction: column; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; color: var(--ink); transition: box-shadow .15s; }
+.topic-card:hover { box-shadow: var(--shadow-lg); text-decoration: none; }
+.topic-card .eyebrow { margin-bottom: 0; }
+.topic-card h3 { margin: 0; font-size: 1.1rem; }
+.topic-card .topic-progress { margin-top: auto; }
+.topic-card.done { border-color: var(--ok); }
+.syl-progress { margin: 6px 0 10px; max-width: 460px; }
 .module-group { margin-bottom: 4px; }
 .module-group > summary { list-style: none; cursor: pointer; padding: 10px 6px; display: flex; align-items: center; gap: 8px; font-weight: 600; border-radius: 6px; }
 .module-group > summary::-webkit-details-marker { display: none; }

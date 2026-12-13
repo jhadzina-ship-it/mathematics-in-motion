@@ -62,6 +62,25 @@
     var prev = previousLesson(l, all);
     return !prev || lessonDone(prev);
   }
+  // Progress through one topic: `items` are that topic's lessons (any status).
+  function topicProgress(items) {
+    var live = items.filter(function (l) { return l.status === 'live'; }).sort(function (a, b) { return numKey(a.number) - numKey(b.number); });
+    var done = live.filter(lessonDone).length;
+    var next = live.filter(function (l) { return isUnlocked(l, items) && !lessonDone(l); })[0] || null;
+    return { total: live.length, done: done, pct: live.length ? Math.round(done / live.length * 100) : 0, next: next, complete: live.length > 0 && done === live.length };
+  }
+  // A progress bar with its caption, for a topic. opts.link adds a "Continue with lesson N" link.
+  function progressBar(p, opts) {
+    opts = opts || {};
+    if (!p.total) return '<div class="topic-progress empty"><span class="small muted">No lessons to take yet</span></div>';
+    var label = p.complete ? 'All ' + p.total + ' lesson' + (p.total === 1 ? '' : 's') + ' completed'
+      : p.done ? p.done + ' of ' + p.total + ' lesson' + (p.total === 1 ? '' : 's') + ' completed'
+      : 'Not started · ' + p.total + ' lesson' + (p.total === 1 ? '' : 's');
+    var next = opts.link && p.next ? ' <a class="tp-next" href="lesson.html?id=' + encodeURIComponent(p.next.slug) + '">' + (p.done ? 'Continue with' : 'Start with') + ' lesson ' + esc(p.next.number) + ' →</a>' : '';
+    return '<div class="topic-progress' + (p.complete ? ' complete' : '') + '" role="group" aria-label="Progress: ' + p.pct + '% of this topic completed">' +
+      '<div class="progress" aria-hidden="true"><span style="width:' + p.pct + '%"></span></div>' +
+      '<div class="tp-row"><span class="small muted">' + (p.complete ? '<span class="tp-tick" aria-hidden="true">✓</span> ' : '') + label + next + '</span><strong class="tp-pct">' + p.pct + '%</strong></div></div>';
+  }
 
   // ---- the public assistant (student-assist Edge Function). No account; rate-limited on the server.
   function assist(payload) {
@@ -121,5 +140,6 @@
 
   window.MIM = { loadLessons: loadLessons, esc: esc, param: param, lines: lines, csv: csv, hasVideo: hasVideo, thumb: thumb,
     statusPill: statusPill, lessonCard: lessonCard, mark: MARK, connected: connected, numKey: numKey,
-    isDone: isDone, markDone: markDone, lessonDone: lessonDone, isUnlocked: isUnlocked, previousLesson: previousLesson, assist: assist, config: cfg };
+    isDone: isDone, markDone: markDone, lessonDone: lessonDone, isUnlocked: isUnlocked, previousLesson: previousLesson,
+    topicProgress: topicProgress, progressBar: progressBar, assist: assist, config: cfg };
 })();

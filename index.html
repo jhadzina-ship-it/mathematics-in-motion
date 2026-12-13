@@ -73,8 +73,9 @@
 
     <section>
       <div class="wrap">
-        <div class="section-title"><h2>Explore topics</h2></div>
-        <div class="chips" id="topics"></div>
+        <div class="section-title"><h2>Explore topics</h2><a href="lessons.html">All lessons</a></div>
+        <p class="muted" style="margin:-6px 0 16px" id="topics-note">Your progress in each topic is saved in this browser.</p>
+        <div class="grid grid-3" id="topics"></div>
       </div>
     </section>
 
@@ -143,11 +144,17 @@
         cta.textContent = (live.some(MIM.lessonDone) ? 'Continue with lesson ' : 'Start with lesson ') + next.number + ' →';
       }
       var topics = {}, order = [];
-      shown.forEach(function (l) { if (l.topic) { if (!topics[l.topic]) { topics[l.topic] = { n: 0, key: l.syllabus_topic || 999 }; order.push(l.topic); } topics[l.topic].n++; } });
+      shown.forEach(function (l) { if (l.topic) { if (!topics[l.topic]) { topics[l.topic] = { items: [], key: l.syllabus_topic || 999 }; order.push(l.topic); } topics[l.topic].items.push(l); } });
       order.sort(function (a, b) { return topics[a].key - topics[b].key || a.localeCompare(b); });
       document.getElementById('topics').innerHTML = order.map(function (t) {
-        return '<a class="chip" href="lessons.html?topic=' + encodeURIComponent(t) + '">' + (topics[t].key < 999 ? 'Topic ' + topics[t].key + ' · ' : '') + MIM.esc(t) + ' <span class="muted">(' + topics[t].n + ')</span></a>';
-      }).join('');
+        var p = MIM.topicProgress(topics[t].items), n = topics[t].items.length;
+        return '<a class="topic-card' + (p.complete ? ' done' : '') + '" href="lessons.html?topic=' + encodeURIComponent(t) + '">' +
+          '<div class="eyebrow">' + (topics[t].key < 999 ? 'Topic ' + topics[t].key : 'Extra topic') + '</div>' +
+          '<h3>' + MIM.esc(t) + '</h3>' +
+          '<p class="muted small" style="margin:0">' + n + ' lesson' + (n === 1 ? '' : 's') + (p.total < n ? ', ' + p.total + ' available now' : '') + '</p>' +
+          MIM.progressBar(p) + '</a>';
+      }).join('') || '<p class="muted">No topics yet.</p>';
+      if (!order.length) document.getElementById('topics-note').hidden = true;
     });
   </script>
 </body>

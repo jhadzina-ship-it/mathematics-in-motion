@@ -108,8 +108,11 @@
         order.sort(function (a, b) { return chapters[a].key - chapters[b].key || a.localeCompare(b); });
         document.getElementById('chapters').innerHTML = order.map(function (k) {
           var items = chapters[k].items.sort(function (a, b) { return MIM.numKey(a.number) - MIM.numKey(b.number); });
-          var done = items.filter(function (l) { return l.status === 'live' && MIM.lessonDone(l); }).length;
-          return '<section><div class="wrap"><div class="section-title"><h2>' + esc(k) + '</h2><span class="muted small">' + items.length + ' lesson' + (items.length === 1 ? '' : 's') + (done ? ' · ' + done + ' completed' : '') + '</span></div><div class="grid grid-4">' + items.map(function (l) { return MIM.lessonCard(l, list); }).join('') + '</div></div></section>';
+          // Progress counts the whole topic, even when a search hides some of its lessons.
+          var whole = list.filter(function (l) { return (l.chapter || l.topic || 'Other') === k; });
+          var p = MIM.topicProgress(whole);
+          var coming = whole.filter(function (l) { return l.status !== 'live'; }).length;
+          return '<section><div class="wrap"><div class="topic-head"><div class="section-title"><h2>' + esc(k) + '</h2><span class="muted small">' + whole.length + ' lesson' + (whole.length === 1 ? '' : 's') + (coming ? ' · ' + coming + ' coming soon' : '') + '</span></div>' + MIM.progressBar(p, { link: true }) + '</div><div class="grid grid-4">' + items.map(function (l) { return MIM.lessonCard(l, list); }).join('') + '</div></div></section>';
         }).join('') || '<section><div class="wrap"><p class="muted">' + (list.length ? 'No lessons match this filter.' : 'No lessons have been posted yet. The first topics are on their way.') + '</p></div></section>';
       }
       render();
